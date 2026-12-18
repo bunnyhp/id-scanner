@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ID Scanning System - Demo Hotel</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1><i class="fas fa-id-card"></i> ID Scanning System</h1>
+                <p class="subtitle">Demo Hotel Security</p>
+            </div>
+            <div class="user-info" id="userInfo" style="display: none;">
+                <span id="username"></span>
+                <button class="btn btn-secondary" onclick="logout()">Logout</button>
+            </div>
+        </header>
+
+        <!-- Login Section -->
+        <div id="loginSection" class="login-section">
+            <div class="login-card">
+                <h2>Login</h2>
+                <form id="loginForm" onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label for="username">Username</label>
+                        <input type="text" id="username" name="username" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" name="password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Login</button>
+                </form>
+                <div id="loginError" class="error-message"></div>
+            </div>
+        </div>
+
+        <!-- Main Application -->
+        <div id="mainApp" style="display: none;">
+            <!-- Navigation -->
+            <nav class="nav-tabs">
+                <button class="nav-tab active" onclick="showTab('scan')">
+                    <i class="fas fa-camera"></i> Scan ID
+                </button>
+                <button class="nav-tab" onclick="showTab('guests')">
+                    <i class="fas fa-users"></i> Guests
+                </button>
+                <button class="nav-tab" onclick="showTab('blacklist')">
+                    <i class="fas fa-ban"></i> Blacklist
+                </button>
+                <button class="nav-tab" onclick="showTab('security')">
+                    <i class="fas fa-shield-alt"></i> Security
+                </button>
+                <button class="nav-tab" onclick="showTab('admin')" id="adminTab" style="display: none;">
+                    <i class="fas fa-cog"></i> Admin
+                </button>
+            </nav>
+
+            <!-- Scan Tab -->
+            <div id="scanTab" class="tab-content active">
+                <div class="card">
+                    <h2><i class="fas fa-camera"></i> Scan ID Document</h2>
+                    <div class="scan-container">
+                        <div class="upload-area" id="uploadArea">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <p>Drag & drop ID image here or click to browse</p>
+                            <input type="file" id="fileInput" accept="image/*,.pdf" style="display: none;" onchange="handleFileSelect(event)">
+                            <button class="btn btn-primary" onclick="document.getElementById('fileInput').click()">Browse Files</button>
+                        </div>
+                        <div id="previewArea" class="preview-area" style="display: none;">
+                            <img id="previewImage" src="" alt="Preview">
+                            <div class="preview-actions">
+                                <button class="btn btn-primary" onclick="processScan()">
+                                    <i class="fas fa-search"></i> Process Scan
+                                </button>
+                                <button class="btn btn-secondary" onclick="resetScan()">Reset</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="scanResults" class="scan-results" style="display: none;"></div>
+                </div>
+            </div>
+
+            <!-- Guests Tab -->
+            <div id="guestsTab" class="tab-content">
+                <div class="card">
+                    <h2><i class="fas fa-users"></i> Guest Management</h2>
+                    <div class="search-bar">
+                        <input type="text" id="guestSearch" placeholder="Search guests..." onkeyup="searchGuests()">
+                        <button class="btn btn-primary" onclick="loadGuests()">
+                            <i class="fas fa-sync"></i> Refresh
+                        </button>
+                    </div>
+                    <div id="guestsList" class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>ID Number</th>
+                                    <th>Nationality</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="guestsTableBody">
+                                <tr><td colspan="5">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Blacklist Tab -->
+            <div id="blacklistTab" class="tab-content">
+                <div class="card">
+                    <h2><i class="fas fa-ban"></i> Blacklist Management</h2>
+                    <div class="search-bar">
+                        <input type="text" id="blacklistSearch" placeholder="Search blacklist..." onkeyup="searchBlacklist()">
+                        <button class="btn btn-primary" onclick="loadBlacklist()">
+                            <i class="fas fa-sync"></i> Refresh
+                        </button>
+                    </div>
+                    <div id="blacklistList" class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Guest ID</th>
+                                    <th>Reason</th>
+                                    <th>Severity</th>
+                                    <th>Source</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="blacklistTableBody">
+                                <tr><td colspan="5">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Security Tab -->
+            <div id="securityTab" class="tab-content">
+                <div class="card">
+                    <h2><i class="fas fa-shield-alt"></i> Security Events</h2>
+                    <div class="search-bar">
+                        <button class="btn btn-primary" onclick="loadSecurityEvents()">
+                            <i class="fas fa-sync"></i> Refresh
+                        </button>
+                    </div>
+                    <div id="securityEvents" class="events-list">
+                        <p>Loading security events...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Admin Tab -->
+            <div id="adminTab" class="tab-content">
+                <div class="card">
+                    <h2><i class="fas fa-cog"></i> Admin Dashboard</h2>
+                    <div id="adminStats" class="stats-grid">
+                        <div class="stat-card">
+                            <h3>Total Guests</h3>
+                            <p id="statTotalGuests">-</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Blacklisted</h3>
+                            <p id="statBlacklisted">-</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Total Scans</h3>
+                            <p id="statTotalScans">-</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Approved</h3>
+                            <p id="statApproved">-</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Rejected</h3>
+                            <p id="statRejected">-</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Security Events</h3>
+                            <p id="statEvents">-</p>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" onclick="loadAdminStats()">
+                        <i class="fas fa-sync"></i> Refresh Statistics
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading Overlay -->
+        <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+            <div class="spinner"></div>
+            <p>Processing...</p>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
+
